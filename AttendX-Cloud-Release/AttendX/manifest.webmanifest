@@ -1,1 +1,18 @@
-{"name":"AttendX School Attendance","short_name":"AttendX","start_url":"./","scope":"./","display":"standalone","background_color":"#f5f7f4","theme_color":"#f5f7f4","description":"School attendance management and offline check-in","icons":[{"src":"icon.svg","sizes":"192x192","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "AttendX School Attendance",
+  "short_name": "AttendX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f4",
+  "theme_color": "#f5f7f4",
+  "description": "School attendance management and offline check-in",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
