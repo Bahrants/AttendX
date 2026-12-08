@@ -25,26 +25,39 @@ AttendX is a responsive installable web app for Windows and Android. It uses Sup
 5. In **Authentication → Providers**, keep Email enabled. For a school deployment, configure SMTP and require email verification. Do not enable public sign-up for an open school system.
 6. In **Authentication → URL Configuration**, add `http://localhost:4173` to the redirect URL allow-list. Add your production HTTPS domain there after deployment so password-reset links can return to AttendX.
 
-## 3. Create the first school and administrator
+## 3. Set up the school and first administrator
 
-1. In the SQL Editor, create the school row:
+The first administrator is created from AttendX's **Set up this school** screen. The setup function creates the school, Auth account, and matching admin profile together. It can also finish setup for an Auth user that was already created but has no profile yet; the password entered here becomes that user's password.
 
-   ```sql
-   insert into public.schools (name, director_email)
-   values ('Your School Name', 'director@your-school.org')
-   returning id;
+1. Install the Supabase CLI if needed, open a terminal in the AttendX folder, sign in, and link this folder to the project:
+
+   ```bash
+   supabase login
+   supabase link --project-ref YOUR_PROJECT_REF
    ```
 
-   Copy the returned school UUID.
-2. In **Authentication → Users**, create the first admin user with the school's approved email and a temporary strong password. Require the admin to change it after first sign-in.
-3. Copy that user's UUID from Authentication → Users.
-4. In SQL Editor, insert the profile (replace the values):
+2. Generate a private one-time setup code (at least 24 characters), then add it as a Supabase Function secret. For example, generate one with Node.js:
 
-   ```sql
-   insert into public.profiles (id, school_id, full_name, role)
-   values ('AUTH-USER-UUID', 'SCHOOL-UUID', 'School Administrator', 'admin');
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   supabase secrets set ATTENDX_SETUP_CODE=PASTE_GENERATED_CODE_HERE
    ```
-5. The admin can sign in. Additional users must be created by an authorized administrator in Authentication → Users, then assigned a profile with the same school UUID and a role of `director` or `guard`. This first release intentionally leaves user provisioning in the trusted Supabase dashboard rather than exposing privileged account creation in the browser.
+
+   Do not put this code or a service-role key in `config.js` or any browser file.
+3. Deploy the setup function:
+
+   ```bash
+   supabase functions deploy setup-school
+   ```
+
+4. Open AttendX, choose **Set up this school**, and enter the school name, director/report email, administrator's name and email, a password of at least 12 characters, and the private setup code. The email is confirmed as part of this trusted first-admin setup so the administrator can sign in immediately.
+5. After the school is ready, remove the setup code from the Supabase project:
+
+   ```bash
+   supabase secrets unset ATTENDX_SETUP_CODE
+   ```
+
+The setup page refuses to run once a school profile exists. This release supports one school per Supabase project. Then use the in-app **Staff management** page to create director and guard accounts; it creates each Auth user and matching school profile together. Do not create staff through Authentication -> Users manually.
 
 ## 4. Deploy the director email function
 

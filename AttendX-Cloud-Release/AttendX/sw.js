@@ -1,4 +1,4 @@
-const CACHE = "attendx-v4";
+const CACHE = "attendx-v5";
 const ASSETS = [
   "./",
   "./index.html",

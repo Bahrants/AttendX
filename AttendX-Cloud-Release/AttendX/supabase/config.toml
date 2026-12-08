@@ -2,3 +2,6 @@ project_id = "attendx-school"
 
 [functions.send-absence-report]
 verify_jwt = true
+
+[functions.setup-school]
+verify_jwt = false

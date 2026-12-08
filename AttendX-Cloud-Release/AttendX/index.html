@@ -72,7 +72,21 @@
         </form>
         <div class="auth-foot">
           Your school administrator creates and manages accounts.
+          <button type="button" id="showSchoolSetup" class="auth-link">Set up this school</button>
         </div>
+        <form id="schoolSetupForm" class="hidden">
+          <h2>First-time school setup</h2>
+          <p class="muted">Create your school workspace and its first administrator. This is available only before an administrator profile exists.</p>
+          <label>School name<input id="setupSchoolName" required maxlength="120" placeholder="Your School" /></label>
+          <label>Director/report email<input id="setupDirectorEmail" type="email" required autocomplete="email" /></label>
+          <label>Administrator full name<input id="setupAdminName" required maxlength="120" autocomplete="name" /></label>
+          <label>Administrator email<input id="setupAdminEmail" type="email" required autocomplete="username" /></label>
+          <label>Administrator password<input id="setupAdminPassword" type="password" required minlength="12" autocomplete="new-password" /></label>
+          <label>One-time setup code<input id="setupCode" type="password" required autocomplete="off" /></label>
+          <button class="btn primary wide">Create school administrator</button>
+          <button type="button" id="cancelSchoolSetup" class="btn ghost wide" style="margin-top:8px">Back to sign in</button>
+          <p id="setupMessage" class="message"></p>
+        </form>
       </section>
     </div>
     <div id="appView" class="layout hidden">

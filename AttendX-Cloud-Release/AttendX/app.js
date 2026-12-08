@@ -187,7 +187,9 @@ async function startApp() {
       .single();
     if (p.error) {
       $("#authMessage").textContent =
-        "Your account has no school profile yet. Ask the school administrator to finish setup.";
+        p.error.code === "PGRST116"
+          ? "Your account has no school profile yet. Finish first-time setup or ask your school administrator to create your account in Staff management."
+          : "Could not load your school profile: " + p.error.message;
       await sb.auth.signOut();
       return;
     }
@@ -1007,6 +1009,68 @@ $("#resetPassword").onclick = async () => {
     ? error.message
     : "If the account exists, a password reset email has been sent.";
 };
+$("#showSchoolSetup").onclick = () => {
+  $("#schoolSetupForm").classList.remove("hidden");
+  $("#loginForm").classList.add("hidden");
+  $("#showSchoolSetup").classList.add("hidden");
+  $("#setupMessage").textContent = "";
+};
+$("#cancelSchoolSetup").onclick = () => {
+  $("#schoolSetupForm").classList.add("hidden");
+  $("#loginForm").classList.remove("hidden");
+  $("#showSchoolSetup").classList.remove("hidden");
+};
+$("#schoolSetupForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  let message = $("#setupMessage");
+  message.textContent = "Creating the school and administrator…";
+  if (!configured()) {
+    message.textContent = "Complete Supabase setup in config.js first.";
+    return;
+  }
+  if (!sb) {
+    sb = supabase.createClient(
+      window.ATTENDX_CONFIG.supabaseUrl,
+      window.ATTENDX_CONFIG.supabaseAnonKey,
+    );
+  }
+  try {
+    const { data, error } = await sb.functions.invoke("setup-school", {
+      body: {
+        setup_code: $("#setupCode").value,
+        school_name: $("#setupSchoolName").value.trim(),
+        director_email: $("#setupDirectorEmail").value.trim(),
+        full_name: $("#setupAdminName").value.trim(),
+        email: $("#setupAdminEmail").value.trim(),
+        password: $("#setupAdminPassword").value,
+      },
+    });
+    if (error) {
+      let body = null;
+      try {
+        body = await error.context?.json();
+      } catch {}
+      message.textContent = body?.error || error.message;
+      return;
+    }
+    if (data?.error) {
+      message.textContent = data.error;
+      return;
+    }
+    const { error: signInError } = await sb.auth.signInWithPassword({
+      email: $("#setupAdminEmail").value.trim(),
+      password: $("#setupAdminPassword").value,
+    });
+    if (signInError) {
+      message.textContent =
+        "School setup is complete. Sign in with your new administrator email and password.";
+      return;
+    }
+    await startApp();
+  } catch (error) {
+    message.textContent = error.message || "Could not complete school setup.";
+  }
+});
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("#authMessage").textContent = "";
