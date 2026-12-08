@@ -70,6 +70,25 @@
           </button>
           <p id="authMessage" class="message"></p>
         </form>
+        <form id="recoveryForm" class="hidden">
+      <h2>Set a new password</h2>
+     <p class="muted">Choose a new password for your AttendX account.</p>
+
+     <label>
+        New password
+       <input id="newPassword" type="password"
+         minlength="12" autocomplete="new-password" required>
+      </label>
+
+     <label>
+        Confirm new password
+        <input id="confirmPassword" type="password"
+          minlength="12" autocomplete="new-password" required>
+     </label>
+
+      <button class="btn primary wide">Update password</button>
+      <p id="recoveryMessage" class="message"></p>
+    </form>
         <div class="auth-foot">
           Your school administrator creates and manages accounts.
           <button type="button" id="showSchoolSetup" class="auth-link">Set up this school</button>

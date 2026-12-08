@@ -1,3 +1,11 @@
+
+
+
+
+
+
+
+
 const $ = (s) => document.querySelector(s),
   schoolTZ = () => profile?.schools?.timezone || "Africa/Addis_Ababa",
   today = () =>
@@ -41,6 +49,7 @@ const configured = () =>
   window.ATTENDX_CONFIG.supabaseAnonKey &&
   !window.ATTENDX_CONFIG.supabaseAnonKey.includes("YOUR_");
 let sb = null,
+  passwordRecoveryMode = new URLSearchParams(location.search).get("recovery") === "1",
   user = null,
   profile = null,
   students = [],
@@ -989,25 +998,44 @@ async function sendAbsenceEmail() {
   toast("Absence report emailed to the director.");
 }
 $("#resetPassword").onclick = async () => {
+  const email = $("#email").value.trim();
+
   if (!configured()) {
     $("#authMessage").textContent = "Complete Supabase setup first.";
     return;
   }
-  let email = $("#email").value.trim();
   if (!email) {
     $("#authMessage").textContent = "Enter your account email first.";
     return;
   }
-  sb = supabase.createClient(
-    window.ATTENDX_CONFIG.supabaseUrl,
-    window.ATTENDX_CONFIG.supabaseAnonKey,
-  );
-  let { error } = await sb.auth.resetPasswordForEmail(email, {
-    redirectTo: location.origin,
-  });
-  $("#authMessage").textContent = error
-    ? error.message
-    : "If the account exists, a password reset email has been sent.";
+
+  try {
+    if (!sb) {
+      sb = supabase.createClient(
+        window.ATTENDX_CONFIG.supabaseUrl,
+        window.ATTENDX_CONFIG.supabaseAnonKey,
+        {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+          },
+        },
+      );
+    }
+
+    const appUrl = (window.ATTENDX_CONFIG.appUrl || location.origin).replace(/\/+$/, "");
+    const redirectUrl = `${appUrl}/?recovery=1`;
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: redirectUrl,
+    });
+
+    $("#authMessage").textContent = error
+      ? error.message
+      : "If the account exists, a password reset email has been sent.";
+  } catch (error) {
+    $("#authMessage").textContent = error.message || "Could not send the reset email.";
+  }
 };
 $("#showSchoolSetup").onclick = () => {
   $("#schoolSetupForm").classList.remove("hidden");
@@ -1146,6 +1174,18 @@ window.addEventListener("online", () => {
 });
 window.addEventListener("offline", setNet);
 setNet();
+
+function showPasswordRecovery() {
+  passwordRecoveryMode = true;
+  $("#loginView").classList.remove("hidden");
+  $("#appView").classList.add("hidden");
+  $("#loginForm").classList.add("hidden");
+  $("#schoolSetupForm").classList.add("hidden");
+  $("#recoveryForm").classList.remove("hidden");
+  $("#showSchoolSetup").classList.add("hidden");
+  $("#recoveryMessage").textContent = "Choose a new password for your account.";
+}
+
 if (configured()) {
   sb = supabase.createClient(
     window.ATTENDX_CONFIG.supabaseUrl,
@@ -1158,16 +1198,83 @@ if (configured()) {
       },
     },
   );
-  sb.auth.getSession().then(({ data }) => {
-    if (data.session) startApp();
+
+  // Register this before checking the saved session so recovery links take priority.
+  sb.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") {
+      showPasswordRecovery();
+    }
+  });
+
+  if (passwordRecoveryMode) {
+    showPasswordRecovery();
+  }
+
+  sb.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      if (passwordRecoveryMode) {
+        $("#recoveryMessage").textContent = "This reset link may have expired. Request a new password reset email.";
+      } else {
+        $("#authMessage").textContent = error.message;
+      }
+      return;
+    }
+    if (data.session && !passwordRecoveryMode) startApp();
+    if (passwordRecoveryMode && !data.session) {
+      $("#recoveryMessage").textContent = "Your reset link could not be verified. Request a new password reset email.";
+    }
   });
 } else {
   $("#authMessage").textContent =
     "First-time setup: follow SETUP.md in the project folder.";
 }
 
+$("#recoveryForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const password = $("#newPassword").value;
+  const confirmation = $("#confirmPassword").value;
+  const message = $("#recoveryMessage");
+
+  if (!sb) {
+    message.textContent = "Supabase is not configured. Please contact your AttendX administrator.";
+    return;
+  }
+  if (password.length < 12) {
+    message.textContent = "Password must be at least 12 characters.";
+    return;
+  }
+  if (password !== confirmation) {
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+
+  message.textContent = "Updating password…";
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  await sb.auth.signOut();
+  passwordRecoveryMode = false;
+  $("#recoveryForm").classList.add("hidden");
+  $("#loginForm").classList.remove("hidden");
+  $("#showSchoolSetup").classList.remove("hidden");
+  $("#password").value = "";
+  $("#newPassword").value = "";
+  $("#confirmPassword").value = "";
+  $("#recoveryMessage").textContent = "";
+  $("#authMessage").textContent = "Password updated. Sign in with your new password.";
+
+  // Remove recovery tokens and the recovery query from the address bar.
+  history.replaceState({}, document.title, location.pathname);
+});
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () =>
     navigator.serviceWorker.register("./sw.js").catch(() => {}),
   );
 }
+
+
+
+  
