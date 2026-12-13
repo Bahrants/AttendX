@@ -40,6 +40,13 @@
         <p class="eyebrow">SCHOOL ATTENDANCE PLATFORM</p>
         <h1>Welcome back.</h1>
         <p class="muted">Sign in with your school's AttendX account.</p>
+        <label class="login-language-label" for="loginLanguage">Language / ቋንቋ / Afaan</label>
+        <select id="loginLanguage" aria-label="Choose language">
+          <option value="am">🇪🇹 አማርኛ — Amharic</option>
+          <option value="om">🇪🇹 Afaan Oromoo — Oromo</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="ti">🇪🇹 ትግርኛ — Tigrinya</option>
+        </select>
         <form id="loginForm">
           <label
             >Email<input
@@ -147,6 +154,11 @@
           <button data-page="scanner">▣ <span>Scan attendance</span></button>
           <button data-page="records">▤ <span>Records</span></button>
           <button data-page="reports">▥ <span>Reports</span></button>
+          <button data-page="analytics">▤ <span>Analytics</span></button>
+          <button data-page="activity">◷ <span>Activity log</span></button>
+          <button data-page="classes">▦ <span>Classes</span></button>
+          <button data-page="devices">▣ <span>Guard devices</span></button>
+          <button data-page="early">↗ <span>Early departures</span></button>
           <button data-page="staff">♙ <span>Staff management</span></button>
           <button data-page="settings">⚙ <span>Settings</span></button>
         </nav>

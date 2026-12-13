@@ -105,13 +105,23 @@ For camera scanning and PWA install, use localhost or HTTPS. To install on Andro
 - Email reports go to the configured director email, not directly to parents. Parent contact must follow school policy and be handled by authorized staff.
 - QR codes are bearer identifiers and can be copied. Guards must verify the student in person; QR alone is not identity proof.
 
-## 7. Before using real student data
+## 7. Student photo verification at the gate
+
+This update adds an identity-check step before a scan can record attendance. A valid QR scan opens a confirmation dialog showing the student's photo, name, ID, grade and section. The guard must compare the child physically present with the photo and press **Confirm present**. If the photo is missing or cannot load, the app does not record attendance. Manual ID entry uses the same verification step.
+
+Before enabling it, back up the database and run `supabase/student-photos-migration.sql` in the Supabase SQL Editor. This adds `students.photo_path`, creates a private `student-photos` Storage bucket, and adds policies allowing active staff in the same school to read photos while only admins can upload/update/delete them. Admins can add or replace a student's photo from the Students page.
+
+Photos are JPG, PNG or WebP, up to 5 MB. The app creates signed photo links that expire after 24 hours; guard devices should sync while online before the school day. Existing students must have photos uploaded and synced before guards can check them in.
+
+Student photos are sensitive personal information. Obtain written school approval and required parent/guardian consent before collection. Use school-owned accounts/devices, restrict access, and define retention/deletion procedures. Use fictional photos for demonstrations unless the school has approved real student images. The guard's visual comparison is a human check, not facial recognition or a guarantee against impersonation.
+
+## 8. Before using real student data
 
 Get written school approval. Have the school own the Supabase, hosting, and email accounts. Review local privacy and child-data requirements, restrict access to guardian contact information, configure backups and email verification, use HTTPS, test role permissions, rotate compromised QR tokens, and agree on retention/deletion procedures. Use fictional data until those checks are complete.
 
 Guardian names and phone numbers are stored in a separate `student_guardians` table. Database policies restrict those contact details to administrator/director accounts; guards only receive the student roster fields required to validate QR check-ins.
 
-## 8. Enable in-app staff management (admin only)
+## 9. Enable in-app staff management (admin only)
 
 Parents and students do not sign in to AttendX. The login screen is for authorized school staff only: administrators, directors, and guards. Parents are contacted by the school using the guardian contact details held by authorized staff; they do not get app accounts.
 
@@ -134,7 +144,7 @@ The Edge Function validates the caller's signed-in identity and administrator ro
 Use a temporary password of at least 12 characters and share it privately. The staff member should confirm their email and use **Forgot password?** on the login screen to set a private password. Do not send passwords through group chats.
 
 
-## 9. Staff deactivation and individual permissions
+## 10. Staff deactivation and individual permissions
 
 After installing this update:
 
@@ -146,3 +156,12 @@ After installing this update:
 Permissions control access to the Dashboard, Students, Scan attendance, Attendance records, and Absence reports pages. Admin-only staff management and student creation stay restricted to admins. Deactivation blocks future sign-ins and database access through row-level security; devices that are offline may not receive the change until they reconnect. Attendance history is retained.
 
 Never put a Supabase service-role/secret key in browser files. The new Edge Function uses the server-side service-role environment variable supplied by Supabase.
+
+
+## 10. Advanced attendance operations
+
+After the base schema and `supabase/student-photos-migration.sql` are installed, run `supabase/attendx-advanced-features-migration.sql` in the Supabase SQL Editor. This adds the activity log, absence follow-up, class groups, and early-departure records with school-scoped row-level security.
+
+The app then provides attendance analytics, student profile popups, a director/admin activity log, absence follow-up statuses, class/section management, guard-device monitoring, early-departure recording, and printable reports. PDF output uses the browser print dialog: choose **Save as PDF**.
+
+Analytics and absence totals are based on attendance records synchronized to the current device. Do not treat a provisional absence list as final until all registered guard devices have synchronized and the director/admin has verified the register. Offline check-ins remain queued locally and are added to the activity log after successful cloud synchronization.
