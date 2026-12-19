@@ -1,0 +1,42 @@
+name: AttendX checks
+
+on:
+  push:
+    paths:
+      - "AttendX-Cloud-Release/AttendX/**"
+      - ".github/workflows/attendx-checks.yml"
+  pull_request:
+    paths:
+      - "AttendX-Cloud-Release/AttendX/**"
+      - ".github/workflows/attendx-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: JavaScript and manifest validation
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AttendX-Cloud-Release/AttendX
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check config.js
+          node --check qr.js
+          node --check server.js
+
+      - name: Validate web app manifest JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8')); console.log('Manifest JSON is valid')"
