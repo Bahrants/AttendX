@@ -10,6 +10,7 @@ const types = {
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json",
   ".webmanifest": "application/manifest+json",
+  ".svg": "image/svg+xml",
   ".md": "text/markdown; charset=utf-8",
   ".sql": "text/plain; charset=utf-8",
 };
