@@ -1,4 +1,4 @@
-const CACHE = "attendx-v6";
+const CACHE = "attendx-v7";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,10 @@ const ASSETS = [
   "./manifest.webmanifest",
   "./icon.svg",
 ];
+
+const STATIC_ASSETS = new Set(
+  ASSETS.map((asset) => new URL(asset, self.location.href).pathname),
+);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -32,26 +36,28 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-  if (event.request.method !== "GET" || url.origin !== location.origin) {
+  const request = event.request;
+  const url = new URL(request.url);
+
+  if (request.method !== "GET" || url.origin !== self.location.origin) {
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then(
-      (cached) =>
-        cached ||
-        fetch(event.request)
-          .then((response) => {
-            if (response.ok) {
-              const copy = response.clone();
-              caches
-                .open(CACHE)
-                .then((cache) => cache.put(event.request, copy));
-            }
-            return response;
-          })
-          .catch(() => caches.match("./index.html")),
-    ),
-  );
+  // Only cache the app shell. Dynamic same-origin requests must stay network-backed.
+  if (STATIC_ASSETS.has(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then((cached) => cached || fetch(request)),
+    );
+    return;
+  }
+
+  // Keep the app usable offline without returning index.html for API/file requests.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(async () => {
+        const offlinePage = await caches.match("./index.html");
+        return offlinePage || Response.error();
+      }),
+    );
+  }
 });
