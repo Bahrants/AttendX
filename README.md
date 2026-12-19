@@ -1,37 +1,66 @@
-# AttendX — Cloud-ready school attendance
+# AttendX
 
-AttendX is a school staff attendance system with QR check-in, offline queuing, cloud synchronization, reporting, and role-based access.
+**A QR-based school attendance system built for staff workflows and unreliable internet connections.**
 
-## Setup
+AttendX helps school staff record student attendance, keep check-ins queued while offline, and synchronize records when connectivity returns.
 
-**Start with the [installation and configuration guide](AttendX-Cloud-Release/AttendX/SETUP.md).** It covers Supabase setup, database migrations, the first administrator account, and deployment.
+> **Project status:** Active development. Review the setup and security documentation before using this with real student data.
 
-## Quick local run (Windows)
+## What it does
+
+- **QR check-in:** Staff can scan student QR cards or use the supported manual check-in flow.
+- **Offline-first attendance:** Attendance can be queued locally and synchronized when the connection is available.
+- **Staff roles:** Separate access for administrators, directors, and guards.
+- **Student directory:** Manage student records and QR cards.
+- **Reporting:** Attendance reports and CSV export.
+- **School workflows:** Director email workflow after attendance is explicitly closed.
+
+## Built with
+
+- HTML, CSS, and JavaScript
+- Supabase Auth and PostgreSQL
+- IndexedDB for local attendance storage
+- Netlify-compatible static hosting
+
+## Quick start
 
 1. Install Node.js LTS.
-2. Open `AttendX-Cloud-Release/AttendX/config.js` and configure your Supabase project URL and public anon/publishable key.
-3. Complete the database and administrator setup in the [setup guide](AttendX-Cloud-Release/AttendX/SETUP.md).
-4. Run `AttendX-Cloud-Release/AttendX/run.bat`.
+2. Open `AttendX-Cloud-Release/AttendX/config.js` and add your Supabase project URL and public anon/publishable key.
+3. Follow the [setup guide](AttendX-Cloud-Release/AttendX/SETUP.md) to configure the database, migrations, and first administrator.
+4. On Windows, run `AttendX-Cloud-Release/AttendX/run.bat`.
 5. Open http://localhost:4173.
 
-There are no demo credentials. Create your school's first admin account as described in the setup guide. **Never put a Supabase `service_role` key in browser-facing configuration.** Do not use real student information until the school approves the system and its security setup.
-
-## Features
-
-- Role-based access for administrators, directors, and guards
-- Student directory and QR cards
-- QR camera/manual check-in
-- Offline attendance queue and cloud synchronization
-- Attendance reports and CSV export
-- Director email workflow after explicit attendance closure
-
-In-app staff creation is available to admins after completing the relevant setup steps and deploying the `create-staff-user` Supabase Edge Function. Parents and students do not have accounts; login is for school staff only.
+There are no shared demo credentials. Create the first school administrator using the setup guide.
 
 ## Documentation
 
-- [Installation and configuration](AttendX-Cloud-Release/AttendX/SETUP.md)
-- [Deployment checklist](AttendX-Cloud-Release/AttendX/docs/DEPLOYMENT-CHECKLIST.md)
-- [Offline operations](AttendX-Cloud-Release/AttendX/docs/OFFLINE-OPERATIONS.md)
-- [Staff role and access review](AttendX-Cloud-Release/AttendX/docs/ROLE-ACCESS-REVIEW.md)
-- [Troubleshooting](AttendX-Cloud-Release/AttendX/docs/TROUBLESHOOTING.md)
-- [Release test plan](AttendX-Cloud-Release/AttendX/docs/RELEASE-TEST-PLAN.md)
+| Guide | What it covers |
+| --- | --- |
+| [Setup](AttendX-Cloud-Release/AttendX/SETUP.md) | Supabase configuration, database setup, first admin, and deployment |
+| [Deployment checklist](AttendX-Cloud-Release/AttendX/docs/DEPLOYMENT-CHECKLIST.md) | Pre-deployment checks |
+| [Offline operations](AttendX-Cloud-Release/AttendX/docs/OFFLINE-OPERATIONS.md) | Working with queued attendance and synchronization |
+| [Role access review](AttendX-Cloud-Release/AttendX/docs/ROLE-ACCESS-REVIEW.md) | Staff roles and access boundaries |
+| [Troubleshooting](AttendX-Cloud-Release/AttendX/docs/TROUBLESHOOTING.md) | Common setup and runtime issues |
+| [Release test plan](AttendX-Cloud-Release/AttendX/docs/RELEASE-TEST-PLAN.md) | Manual checks before a release |
+
+## Security notes
+
+- Never put a Supabase `service_role` key in browser-facing files.
+- Configure and test Row Level Security before deployment.
+- Do not enter real student information until the school has approved the system and its privacy/security arrangements.
+- In-app staff creation requires the `create-staff-user` Supabase Edge Function to be deployed.
+- Parents and students do not have accounts; the app is for school staff.
+
+## Contributing
+
+Bug reports and practical improvement ideas are welcome. If you find an issue, open a GitHub issue with:
+- What you expected to happen
+- What actually happened
+- Steps to reproduce the problem
+- Browser/device details, with private student information removed
+
+For code changes, open a pull request describing the problem and how you tested the fix.
+
+---
+
+Built as an independent school technology project.
